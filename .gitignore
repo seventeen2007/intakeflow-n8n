@@ -1,0 +1,6 @@
+dist/
+node_modules/
+.n8n/
+imported.json
+fresh-report.json
+*.log

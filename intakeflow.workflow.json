@@ -1,0 +1,184 @@
+{
+  "name": "IntakeFlow — synthetic order UAT",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "c018a200-0000-4000-8000-000000000000",
+      "name": "Manual trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "return [{json:{mode:\"mock-only\",events:[{\"event_id\":\"EV-001\",\"kind\":\"order\",\"amount_minor\":45000,\"currency\":\"IDR\",\"approval_hint\":false,\"mock\":\"ok\"},{\"event_id\":\"EV-001\",\"kind\":\"order\",\"amount_minor\":45000,\"currency\":\"IDR\",\"approval_hint\":false,\"mock\":\"ok\"},{\"event_id\":\"EV-001\",\"kind\":\"order\",\"amount_minor\":47000,\"currency\":\"IDR\",\"approval_hint\":false,\"mock\":\"ok\"},{\"event_id\":\"EV-002\",\"kind\":\"order\",\"amount_minor\":800000,\"currency\":\"IDR\",\"approval_hint\":false,\"mock\":\"ok\"},{\"event_id\":\"EV-003\",\"kind\":\"intake\",\"amount_minor\":0,\"currency\":\"IDR\",\"approval_hint\":true,\"mock\":\"ok\"},{\"event_id\":\"EV-004\",\"kind\":\"intake\",\"amount_minor\":0,\"currency\":\"IDR\",\"approval_hint\":false,\"mock\":\"transient2\"},{\"event_id\":\"EV-005\",\"kind\":\"order\",\"amount_minor\":100000,\"currency\":\"IDR\",\"approval_hint\":false,\"mock\":\"always_transient\"},{\"event_id\":\"EV-006\",\"kind\":\"order\",\"amount_minor\":75000,\"currency\":\"IDR\",\"approval_hint\":false,\"mock\":\"permanent\"},{\"event_id\":\"EV-007\",\"kind\":\"order\",\"amount_minor\":true,\"currency\":\"IDR\",\"approval_hint\":false,\"mock\":\"ok\"},{\"event_id\":\"EV-007\",\"kind\":\"order\",\"amount_minor\":110000,\"currency\":\"IDR\",\"approval_hint\":false,\"mock\":\"ok\"},{\"event_id\":\"EV-008\",\"kind\":\"order\",\"amount_minor\":10000,\"currency\":\"USD\",\"approval_hint\":false,\"mock\":\"ok\"},{\"event_id\":\"EV-009\",\"kind\":\"intake\",\"amount_minor\":0,\"currency\":\"IDR\",\"approval_hint\":false,\"mock\":\"transient1\"},{\"event_id\":\"EV-010\",\"kind\":\"order\",\"amount_minor\":25000,\"currency\":\"IDR\",\"approval_hint\":\"false\",\"mock\":\"ok\"},{\"event_id\":\"EV-011\",\"kind\":\"order\",\"amount_minor\":500000,\"currency\":\"IDR\",\"approval_hint\":false,\"mock\":\"ok\"},{\"event_id\":\"EV-012\",\"kind\":\"order\",\"amount_minor\":500001,\"currency\":\"IDR\",\"approval_hint\":false,\"mock\":\"ok\"},{\"event_id\":\"EV-013\",\"kind\":\"order\",\"amount_minor\":25000,\"currency\":\"IDR\",\"approval_hint\":false,\"mock\":\"ok\",\"note\":\"SYNTHETIC-PRIVATE-CANARY\"},null,{\"event_id\":\"EV-005\",\"kind\":\"order\",\"amount_minor\":100000,\"currency\":\"IDR\",\"approval_hint\":false,\"mock\":\"ok\"}]}}];"
+      },
+      "id": "c018a200-0000-4000-8001-000000000001",
+      "name": "Synthetic batch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Run Once For All Items. One batch, exactly one envelope.\n// Input records are synthetic only; discard raw fields after validation.\nconst batches = $input.all();\nif (batches.length !== 1) throw new Error('Expected one batch envelope');\nconst source = batches[0].json;\nif (!source || source.mode !== 'mock-only' || !Array.isArray(source.events) || source.events.length > 200) {\n  throw new Error('Invalid or non-mock batch; maximum 200 events');\n}\nconst keys = ['event_id','kind','amount_minor','currency','approval_hint','mock'];\nconst rows = source.events.map((event,index)=>{\n  const row={row:index+1,event_id:null,status:'invalid',errors:[],event:null};\n  if (!event || typeof event!=='object' || Array.isArray(event)) {\n    row.errors.push('event:not_object'); return row;\n  }\n  if (typeof event.event_id==='string' && /^EV-[0-9]{3,8}$/.test(event.event_id)) row.event_id=event.event_id;\n  else row.errors.push('event_id:synthetic_id_required');\n  if (Object.keys(event).some(k=>!keys.includes(k))) row.errors.push('schema:unknown_fields');\n  if (keys.some(k=>!Object.prototype.hasOwnProperty.call(event,k))) row.errors.push('schema:missing_fields');\n  if (!['order','intake'].includes(event.kind)) row.errors.push('kind:unsupported');\n  if (!Number.isSafeInteger(event.amount_minor) || event.amount_minor<0 || event.amount_minor>1000000000) row.errors.push('amount_minor:integer_range');\n  else if (event.kind==='order' && event.amount_minor===0) row.errors.push('amount_minor:order_requires_positive');\n  else if (event.kind==='intake' && event.amount_minor!==0) row.errors.push('amount_minor:intake_requires_zero');\n  if (event.currency!=='IDR') row.errors.push('currency:IDR_required');\n  if (typeof event.approval_hint!=='boolean') row.errors.push('approval_hint:boolean_required');\n  if (!['ok','transient1','transient2','always_transient','permanent'].includes(event.mock)) row.errors.push('mock:unsupported');\n  if (!row.errors.length) {\n    row.status='validated';\n    row.event={event_id:event.event_id,kind:event.kind,amount_minor:event.amount_minor,currency:event.currency,approval_hint:event.approval_hint,mock:event.mock};\n  }\n  return row;\n});\nreturn [{json:{mode:'mock-only',rows}}];\n"
+      },
+      "id": "c018a200-0000-4000-8002-000000000002",
+      "name": "Validate schema",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Deterministic, batch-local deduplication. Mock failure mode is not business data.\nconst batch=$input.first().json;\nconst seen=new Map();\nfor(const row of batch.rows) {\n  if(row.status!=='validated') continue;\n  const e=row.event;\n  const signature=JSON.stringify([e.kind,e.amount_minor,e.currency,e.approval_hint]);\n  if(seen.has(e.event_id)) {\n    row.status=seen.get(e.event_id)===signature?'duplicate':'conflict';\n    row.errors=[row.status==='duplicate'?'idempotency:exact_business_replay':'idempotency:changed_business_payload'];\n  } else {\n    seen.set(e.event_id,signature); row.status='unique';\n  }\n}\nreturn [{json:batch}];\n"
+      },
+      "id": "c018a200-0000-4000-8003-000000000003",
+      "name": "Idempotency",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Approval decisions are simulated holds, never authorization or payments.\nconst batch=$input.first().json;\nconst threshold=500000; // Fictional IDR policy, boundary included.\nfor(const row of batch.rows) {\n  row.route=null;\n  if(row.status!=='unique') continue;\n  const e=row.event;\n  if(e.approval_hint || e.amount_minor>threshold) {\n    row.status='approval_pending';\n    row.route='manual_review';\n  } else {\n    row.status='ready';\n    row.route=e.kind==='order'?'mock_order_record':'mock_intake_record';\n  }\n}\nreturn [{json:batch}];\n"
+      },
+      "id": "c018a200-0000-4000-8004-000000000004",
+      "name": "Route or hold",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// In-memory mock adapter: no network, waiting, clock, contacts or payments.\nconst batch=$input.first().json;\nconst times=[0,30,150]; // logical offsets; not actual waits\nfor(const row of batch.rows) {\n  row.attempts=[];\n  if(row.status!=='ready') continue;\n  const mode=row.event.mock;\n  for(let i=0;i<times.length;i++){\n    const attempt=i+1;\n    const outcome=mode==='permanent'?'permanent_failure':\n      mode==='always_transient' || (mode==='transient1' && i===0) || (mode==='transient2' && i<2)?'transient_failure':'success';\n    row.attempts.push({attempt,logical_offset_seconds:times[i],outcome});\n    if(outcome==='success'){row.status='mock_success';break;}\n    if(outcome==='permanent_failure'){row.status='dead_letter';row.errors=['adapter:permanent_failure'];break;}\n    if(i===times.length-1){row.status='dead_letter';row.errors=['adapter:retry_exhausted'];}\n  }\n}\nreturn [{json:batch}];\n"
+      },
+      "id": "c018a200-0000-4000-8005-000000000005",
+      "name": "Mock retry adapter",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Strict allowlist summary; never forward raw payload or arbitrary input.\nconst batch=$input.first().json;\nconst states=['invalid','duplicate','conflict','approval_pending','mock_success','dead_letter'];\nconst counts=Object.fromEntries(states.map(s=>[s,0]));\nlet totalAttempts=0;\nconst rows=batch.rows.map(row=>{\n  if(!states.includes(row.status)) throw new Error('Unexpected unfinished row');\n  counts[row.status]++;\n  totalAttempts+=row.attempts.length;\n  return {row:row.row,event_id:row.event_id,status:row.status,route:row.route,\n          errors:row.errors.map(e=>String(e)),attempts:row.attempts.map(a=>({\n            attempt:a.attempt,logical_offset_seconds:a.logical_offset_seconds,outcome:a.outcome}))};\n});\nreturn [{json:{mode:'mock-only',total:rows.length,counts,total_attempts:totalAttempts,\n  approval_queue:rows.filter(r=>r.status==='approval_pending').map(r=>({row:r.row,event_id:r.event_id,route:r.route})),\n  dead_letter_queue:rows.filter(r=>r.status==='dead_letter').map(r=>({row:r.row,event_id:r.event_id,errors:r.errors,attempts:r.attempts})),\n  audit:rows}}];\n"
+      },
+      "id": "c018a200-0000-4000-8006-000000000006",
+      "name": "Redacted audit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual trigger": {
+      "main": [
+        [
+          {
+            "node": "Synthetic batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthetic batch": {
+      "main": [
+        [
+          {
+            "node": "Validate schema",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate schema": {
+      "main": [
+        [
+          {
+            "node": "Idempotency",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Idempotency": {
+      "main": [
+        [
+          {
+            "node": "Route or hold",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route or hold": {
+      "main": [
+        [
+          {
+            "node": "Mock retry adapter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mock retry adapter": {
+      "main": [
+        [
+          {
+            "node": "Redacted audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": false,
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveExecutionProgress": false
+  },
+  "pinData": {},
+  "tags": []
+}
