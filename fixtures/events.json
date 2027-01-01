@@ -1,0 +1,20 @@
+[
+  {"event_id":"EV-001","kind":"order","amount_minor":45000,"currency":"IDR","approval_hint":false,"mock":"ok"},
+  {"event_id":"EV-001","kind":"order","amount_minor":45000,"currency":"IDR","approval_hint":false,"mock":"ok"},
+  {"event_id":"EV-001","kind":"order","amount_minor":47000,"currency":"IDR","approval_hint":false,"mock":"ok"},
+  {"event_id":"EV-002","kind":"order","amount_minor":800000,"currency":"IDR","approval_hint":false,"mock":"ok"},
+  {"event_id":"EV-003","kind":"intake","amount_minor":0,"currency":"IDR","approval_hint":true,"mock":"ok"},
+  {"event_id":"EV-004","kind":"intake","amount_minor":0,"currency":"IDR","approval_hint":false,"mock":"transient2"},
+  {"event_id":"EV-005","kind":"order","amount_minor":100000,"currency":"IDR","approval_hint":false,"mock":"always_transient"},
+  {"event_id":"EV-006","kind":"order","amount_minor":75000,"currency":"IDR","approval_hint":false,"mock":"permanent"},
+  {"event_id":"EV-007","kind":"order","amount_minor":true,"currency":"IDR","approval_hint":false,"mock":"ok"},
+  {"event_id":"EV-007","kind":"order","amount_minor":110000,"currency":"IDR","approval_hint":false,"mock":"ok"},
+  {"event_id":"EV-008","kind":"order","amount_minor":10000,"currency":"USD","approval_hint":false,"mock":"ok"},
+  {"event_id":"EV-009","kind":"intake","amount_minor":0,"currency":"IDR","approval_hint":false,"mock":"transient1"},
+  {"event_id":"EV-010","kind":"order","amount_minor":25000,"currency":"IDR","approval_hint":"false","mock":"ok"},
+  {"event_id":"EV-011","kind":"order","amount_minor":500000,"currency":"IDR","approval_hint":false,"mock":"ok"},
+  {"event_id":"EV-012","kind":"order","amount_minor":500001,"currency":"IDR","approval_hint":false,"mock":"ok"},
+  {"event_id":"EV-013","kind":"order","amount_minor":25000,"currency":"IDR","approval_hint":false,"mock":"ok","note":"SYNTHETIC-PRIVATE-CANARY"},
+  null,
+  {"event_id":"EV-005","kind":"order","amount_minor":100000,"currency":"IDR","approval_hint":false,"mock":"ok"}
+]

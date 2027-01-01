@@ -1,0 +1,18 @@
+{
+  "runtime": "2.50.24",
+  "imported": true,
+  "active": false,
+  "graph_nodes": 7,
+  "executed": true,
+  "report_matches_exactly": true,
+  "total": 18,
+  "counts": {
+    "invalid": 5,
+    "duplicate": 2,
+    "conflict": 1,
+    "approval_pending": 3,
+    "mock_success": 5,
+    "dead_letter": 2
+  },
+  "total_attempts": 12
+}

@@ -1,0 +1,303 @@
+{
+  "mode": "mock-only",
+  "total": 18,
+  "counts": {
+    "invalid": 5,
+    "duplicate": 2,
+    "conflict": 1,
+    "approval_pending": 3,
+    "mock_success": 5,
+    "dead_letter": 2
+  },
+  "total_attempts": 12,
+  "approval_queue": [
+    {
+      "row": 4,
+      "event_id": "EV-002",
+      "route": "manual_review"
+    },
+    {
+      "row": 5,
+      "event_id": "EV-003",
+      "route": "manual_review"
+    },
+    {
+      "row": 15,
+      "event_id": "EV-012",
+      "route": "manual_review"
+    }
+  ],
+  "dead_letter_queue": [
+    {
+      "row": 7,
+      "event_id": "EV-005",
+      "errors": [
+        "adapter:retry_exhausted"
+      ],
+      "attempts": [
+        {
+          "attempt": 1,
+          "logical_offset_seconds": 0,
+          "outcome": "transient_failure"
+        },
+        {
+          "attempt": 2,
+          "logical_offset_seconds": 30,
+          "outcome": "transient_failure"
+        },
+        {
+          "attempt": 3,
+          "logical_offset_seconds": 150,
+          "outcome": "transient_failure"
+        }
+      ]
+    },
+    {
+      "row": 8,
+      "event_id": "EV-006",
+      "errors": [
+        "adapter:permanent_failure"
+      ],
+      "attempts": [
+        {
+          "attempt": 1,
+          "logical_offset_seconds": 0,
+          "outcome": "permanent_failure"
+        }
+      ]
+    }
+  ],
+  "audit": [
+    {
+      "row": 1,
+      "event_id": "EV-001",
+      "status": "mock_success",
+      "route": "mock_order_record",
+      "errors": [],
+      "attempts": [
+        {
+          "attempt": 1,
+          "logical_offset_seconds": 0,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "row": 2,
+      "event_id": "EV-001",
+      "status": "duplicate",
+      "route": null,
+      "errors": [
+        "idempotency:exact_business_replay"
+      ],
+      "attempts": []
+    },
+    {
+      "row": 3,
+      "event_id": "EV-001",
+      "status": "conflict",
+      "route": null,
+      "errors": [
+        "idempotency:changed_business_payload"
+      ],
+      "attempts": []
+    },
+    {
+      "row": 4,
+      "event_id": "EV-002",
+      "status": "approval_pending",
+      "route": "manual_review",
+      "errors": [],
+      "attempts": []
+    },
+    {
+      "row": 5,
+      "event_id": "EV-003",
+      "status": "approval_pending",
+      "route": "manual_review",
+      "errors": [],
+      "attempts": []
+    },
+    {
+      "row": 6,
+      "event_id": "EV-004",
+      "status": "mock_success",
+      "route": "mock_intake_record",
+      "errors": [],
+      "attempts": [
+        {
+          "attempt": 1,
+          "logical_offset_seconds": 0,
+          "outcome": "transient_failure"
+        },
+        {
+          "attempt": 2,
+          "logical_offset_seconds": 30,
+          "outcome": "transient_failure"
+        },
+        {
+          "attempt": 3,
+          "logical_offset_seconds": 150,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "row": 7,
+      "event_id": "EV-005",
+      "status": "dead_letter",
+      "route": "mock_order_record",
+      "errors": [
+        "adapter:retry_exhausted"
+      ],
+      "attempts": [
+        {
+          "attempt": 1,
+          "logical_offset_seconds": 0,
+          "outcome": "transient_failure"
+        },
+        {
+          "attempt": 2,
+          "logical_offset_seconds": 30,
+          "outcome": "transient_failure"
+        },
+        {
+          "attempt": 3,
+          "logical_offset_seconds": 150,
+          "outcome": "transient_failure"
+        }
+      ]
+    },
+    {
+      "row": 8,
+      "event_id": "EV-006",
+      "status": "dead_letter",
+      "route": "mock_order_record",
+      "errors": [
+        "adapter:permanent_failure"
+      ],
+      "attempts": [
+        {
+          "attempt": 1,
+          "logical_offset_seconds": 0,
+          "outcome": "permanent_failure"
+        }
+      ]
+    },
+    {
+      "row": 9,
+      "event_id": "EV-007",
+      "status": "invalid",
+      "route": null,
+      "errors": [
+        "amount_minor:integer_range"
+      ],
+      "attempts": []
+    },
+    {
+      "row": 10,
+      "event_id": "EV-007",
+      "status": "mock_success",
+      "route": "mock_order_record",
+      "errors": [],
+      "attempts": [
+        {
+          "attempt": 1,
+          "logical_offset_seconds": 0,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "row": 11,
+      "event_id": "EV-008",
+      "status": "invalid",
+      "route": null,
+      "errors": [
+        "currency:IDR_required"
+      ],
+      "attempts": []
+    },
+    {
+      "row": 12,
+      "event_id": "EV-009",
+      "status": "mock_success",
+      "route": "mock_intake_record",
+      "errors": [],
+      "attempts": [
+        {
+          "attempt": 1,
+          "logical_offset_seconds": 0,
+          "outcome": "transient_failure"
+        },
+        {
+          "attempt": 2,
+          "logical_offset_seconds": 30,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "row": 13,
+      "event_id": "EV-010",
+      "status": "invalid",
+      "route": null,
+      "errors": [
+        "approval_hint:boolean_required"
+      ],
+      "attempts": []
+    },
+    {
+      "row": 14,
+      "event_id": "EV-011",
+      "status": "mock_success",
+      "route": "mock_order_record",
+      "errors": [],
+      "attempts": [
+        {
+          "attempt": 1,
+          "logical_offset_seconds": 0,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "row": 15,
+      "event_id": "EV-012",
+      "status": "approval_pending",
+      "route": "manual_review",
+      "errors": [],
+      "attempts": []
+    },
+    {
+      "row": 16,
+      "event_id": "EV-013",
+      "status": "invalid",
+      "route": null,
+      "errors": [
+        "schema:unknown_fields"
+      ],
+      "attempts": []
+    },
+    {
+      "row": 17,
+      "event_id": null,
+      "status": "invalid",
+      "route": null,
+      "errors": [
+        "event:not_object"
+      ],
+      "attempts": []
+    },
+    {
+      "row": 18,
+      "event_id": "EV-005",
+      "status": "duplicate",
+      "route": null,
+      "errors": [
+        "idempotency:exact_business_replay"
+      ],
+      "attempts": []
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "total":18,
+  "counts":{"invalid":5,"duplicate":2,"conflict":1,"approval_pending":3,"mock_success":5,"dead_letter":2},
+  "total_attempts":12,
+  "statuses":["mock_success","duplicate","conflict","approval_pending","approval_pending","mock_success","dead_letter","dead_letter","invalid","mock_success","invalid","mock_success","invalid","mock_success","approval_pending","invalid","invalid","duplicate"]
+}
